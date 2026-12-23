@@ -53,7 +53,16 @@ If you download from the [Releases](https://github.com/ManucrackYT/LapsusLaunche
 | Windows x64 | `Lapsus-Launcher-setup-VERSION.exe` |
 | macOS x64 | `Lapsus-Launcher-setup-VERSION-x64.dmg` |
 | macOS arm64 | `Lapsus-Launcher-setup-VERSION-arm64.dmg` |
-| Linux x64 | `Lapsus-Launcher-setup-VERSION.AppImage` |
+| Linux x64 (portable) | `Lapsus-Launcher-setup-VERSION.AppImage` |
+| Linux x64 (Debian/Ubuntu) | `lapsuslauncher_VERSION_amd64.deb` |
+| Linux x64 (Fedora/RHEL) | `lapsuslauncher-VERSION.x86_64.rpm` |
+
+#### Installing on Linux
+
+- **Debian / Ubuntu / Mint:** `sudo apt install ./lapsuslauncher_VERSION_amd64.deb`
+- **Fedora / RHEL:** `sudo dnf install ./lapsuslauncher-VERSION.x86_64.rpm`
+- **openSUSE:** `sudo zypper install ./lapsuslauncher-VERSION.x86_64.rpm`
+- **Portable AppImage:** `chmod +x Lapsus-Launcher-setup-VERSION.AppImage && ./Lapsus-Launcher-setup-VERSION.AppImage`
 
 ## Looking for the Status Page?
 

@@ -1,6 +1,6 @@
 {
   "name": "lapsuslauncher",
-  "version": "27.0.0",
+  "version": "27.1.0",
   "productName": "Lapsus Launcher",
   "description": "Lapsus Launcher is the next generation launcher for Minecraft, with advanced design",
   "author": "ManucrackYT (https://github.com/ManucrackYT/)",
@@ -46,8 +46,8 @@
   },
   "devDependencies": {
     "7zip-bin": "^5.2.0",
-    "electron": "^41.3.0",
-    "electron-builder": "^26.7.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^24.13.3",
     "eslint": "^8.50.0"
   },
   "repository": {

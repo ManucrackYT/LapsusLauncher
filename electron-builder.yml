@@ -40,12 +40,22 @@ mac:
 
 # Linux Configuration
 linux: 
-  target: 'AppImage'
+  target:
+    - 'AppImage'
+    - 'deb'
+    - 'rpm'
   maintainer: 'ManucrackYT'
   vendor: 'ManucrackYT'
   synopsis: 'Lapsus Launcher'
   description: 'Lapsus Launcher is the next generation launcher for Minecraft, with advanced design'
   category: 'Game'
+
+# Linux Package Naming (standard lowercase names for apt/dnf/yum)
+deb:
+  artifactName: '${name}_${version}_${arch}.${ext}'
+
+rpm:
+  artifactName: '${name}-${version}.${arch}.${ext}'
 
 
 directories:
