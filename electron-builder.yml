@@ -55,6 +55,7 @@ deb:
 
 rpm:
   artifactName: '${name}-${version}.${arch}.${ext}'
+  compression: xz
 
 
 directories:
