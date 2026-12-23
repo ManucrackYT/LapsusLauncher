@@ -17,9 +17,8 @@ extraResources:
 win: 
   target: 
     - target: 'nsis'
-      arch: 
+      arch:
         - 'x64'
-        - 'ia32'
 
 # Windows Installer Configuration
 nsis:
