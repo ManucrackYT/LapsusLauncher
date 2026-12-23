@@ -47,7 +47,7 @@
   "devDependencies": {
     "7zip-bin": "^5.2.0",
     "electron": "^45.8.2",
-    "electron-builder": "^24.13.3",
+    "electron-builder": "^26.18.1",
     "eslint": "^8.50.0"
   },
   "repository": {

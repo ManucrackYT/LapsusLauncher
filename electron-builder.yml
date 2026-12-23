@@ -55,7 +55,9 @@ deb:
 
 rpm:
   artifactName: '${name}-${version}.${arch}.${ext}'
-  compression: xz
+  fpm:
+    - '--rpm-rpmbuild-define=_rpmformat 4'
+    - '--rpm-rpmbuild-define=_build_id_links none'
 
 
 directories:
