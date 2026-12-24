@@ -2,6 +2,12 @@ appId: 'lapsuslauncher'
 productName: 'Lapsus Launcher'
 artifactName: '${productName}-setup-${version}.${ext}'
 
+publish:
+  provider: github
+  owner: ManucrackYT
+  repo: LapsusLauncher
+  releaseType: draft
+
 copyright: 'Copyright © 2023-2026 ManucrackYT'
 
 asar: true

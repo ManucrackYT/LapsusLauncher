@@ -1,0 +1,61 @@
+name: Retry runner shortage
+
+# GitHub's hosted macOS pool sometimes cannot assign a runner within ~15 minutes.
+# The job is then cancelled with "The job was not acquired by Runner of type hosted
+# even after multiple attempts" and zero steps executed. This workflow re-runs only
+# those failed jobs, up to 4 attempts per workflow run. Real build failures are untouched.
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+
+jobs:
+  retry:
+    name: Re-run jobs no runner picked up
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+      WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      EVENT: ${{ github.event.workflow_run.event }}
+    steps:
+      - name: Re-run failed jobs when every failure was a runner shortage
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          failed=$(gh api --paginate "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | "\(.id) \(.name)"')
+          if [ -z "$failed" ]; then
+            echo "No failed jobs in attempt $ATTEMPT."
+            exit 0
+          fi
+
+          while read -r id name; do
+            if ! gh api "repos/$REPO/check-runs/$id/annotations" --jq '.[].message' \
+                | grep -q "was not acquired by Runner"; then
+              echo "$name failed for another reason; not retrying."
+              exit 0
+            fi
+            echo "$name was never picked up by a runner."
+          done <<< "$failed"
+
+          latest=$(gh api "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs?branch=$BRANCH&event=$EVENT&per_page=1" \
+            --jq '.workflow_runs[0].id')
+          if [ "$latest" != "$RUN" ]; then
+            echo "Run $latest has replaced run $RUN on $BRANCH; not retrying."
+            exit 0
+          fi
+
+          echo "Re-running failed jobs of run $RUN (attempt $ATTEMPT)."
+          gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs" >/dev/null

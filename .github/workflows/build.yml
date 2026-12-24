@@ -1,9 +1,39 @@
 name: Build
 
-on: push
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  prepare-release:
+    name: Prepare GitHub release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@v4
+
+      - name: Create draft release for this version if missing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "Release $VERSION already exists."
+          else
+            gh release create "$VERSION" --draft --title "$VERSION"
+            echo "Created draft release $VERSION."
+          fi
+
   release:
+    needs: prepare-release
     runs-on: ${{ matrix.os }}
 
     permissions:
@@ -11,7 +41,8 @@ jobs:
 
     strategy:
       matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
+        # macos-15 avoids the heavily congested macos-latest (macOS 26 arm64) pool.
+        os: [macos-15, ubuntu-latest, windows-latest]
 
     steps:
       - name: Check out Git repository
@@ -36,10 +67,10 @@ jobs:
         run: npm ci
         shell: bash
 
-      - name: Build
+      - name: Build and publish to GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run dist
+        run: npm run dist -- --publish always
         shell: bash
 
       - name: Upload Linux packages
